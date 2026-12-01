@@ -1,3 +1,4 @@
+
 import express from 'express';
 import db from '../database.js';
 import authenticate from '../middleware/auth.js';
@@ -6,7 +7,7 @@ const router = express.Router();
 
 router.use(authenticate);
 
-// GET - Menampilkan reminder
+// GET - Menampilkan reminder milik pengguna yang login
 router.get('/', (req, res) => {
     const reminders = db.prepare(`
         SELECT * FROM reminders
@@ -19,7 +20,7 @@ router.get('/', (req, res) => {
 
 // POST - Menambahkan reminder
 router.post('/', (req, res) => {
-    const { title, deadline, priority, status } = req.body;
+    const { title, course, deadline, priority, status } = req.body;
 
     if (!title || !deadline) {
         return res.status(400).json({
@@ -29,14 +30,15 @@ router.post('/', (req, res) => {
 
     const result = db.prepare(`
         INSERT INTO reminders
-        (user_id, title, deadline, priority, status)
-        VALUES (?, ?, ?, ?, ?)
+        (user_id, title, course, deadline, priority, status)
+        VALUES (?, ?, ?, ?, ?, ?)
     `).run(
         req.user.id,
         title,
+        course || '',
         deadline,
-        priority || 'medium',
-        status || 'pending'
+        priority || 'Sedang',
+        status || 'Belum Selesai'
     );
 
     res.status(201).json({
@@ -47,7 +49,7 @@ router.post('/', (req, res) => {
 
 // PUT - Mengedit reminder
 router.put('/:id', (req, res) => {
-    const { title, deadline, priority, status } = req.body;
+    const { title, course, deadline, priority, status } = req.body;
 
     if (!title || !deadline) {
         return res.status(400).json({
@@ -57,13 +59,14 @@ router.put('/:id', (req, res) => {
 
     const result = db.prepare(`
         UPDATE reminders
-        SET title = ?, deadline = ?, priority = ?, status = ?
+        SET title = ?, course = ?, deadline = ?, priority = ?, status = ?
         WHERE id = ? AND user_id = ?
     `).run(
         title,
+        course || '',
         deadline,
-        priority || 'medium',
-        status || 'pending',
+        priority || 'Sedang',
+        status || 'Belum Selesai',
         req.params.id,
         req.user.id
     );

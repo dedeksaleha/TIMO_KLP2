@@ -1,3 +1,4 @@
+
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 
@@ -42,6 +43,22 @@ db.exec(`
         FOREIGN KEY (user_id) REFERENCES users(id)
     )
 `);
+
+// Tambahkan kolom course jika belum tersedia
+const reminderColumns = db.prepare(
+    "PRAGMA table_info(reminders)"
+).all();
+
+const hasCourseColumn = reminderColumns.some(
+    column => column.name === 'course'
+);
+
+if (!hasCourseColumn) {
+    db.exec(`
+        ALTER TABLE reminders
+        ADD COLUMN course TEXT NOT NULL DEFAULT ''
+    `);
+}
 
 console.log('Database SQLite berhasil disiapkan');
 
