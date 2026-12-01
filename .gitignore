@@ -24,3 +24,8 @@ dist-ssr
 *.sw?
 
 .env
+
+# Backend
+.env
+server/*.db
+server/*.db-*
