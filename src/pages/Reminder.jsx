@@ -1,32 +1,8 @@
-import { useMemo, useState } from "react";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
 import "./Reminder.css";
 
-const initialTasks = [
-  {
-    id: 1,
-    task: "Menyelesaikan laporan praktikum",
-    course: "Penelusuran Informasi",
-    deadline: "2026-10-16",
-    priority: "Tinggi",
-    status: "Belum Selesai",
-  },
-  {
-    id: 2,
-    task: "Mengerjakan tugas database",
-    course: "Basis Data Lanjut",
-    deadline: "2026-10-18",
-    priority: "Sedang",
-    status: "Dalam Proses",
-  },
-  {
-    id: 3,
-    task: "Membuat desain halaman web",
-    course: "POPL A",
-    deadline: "2026-10-20",
-    priority: "Rendah",
-    status: "Selesai",
-  },
-];
+const API_URL = "http://localhost:3000/api/reminders";
 
 const emptyForm = {
   task: "",
@@ -36,8 +12,29 @@ const emptyForm = {
   status: "Belum Selesai",
 };
 
+// Mengubah format data database menjadi format tampilan
+function mapReminder(item) {
+  return {
+    id: item.id,
+    task: item.title,
+    course: item.course || "",
+    deadline: item.deadline,
+    priority:
+      item.priority === "medium" ? "Sedang" :
+      item.priority === "high" ? "Tinggi" :
+      item.priority === "low" ? "Rendah" :
+      item.priority,
+    status:
+      item.status === "pending" ? "Belum Selesai" :
+      item.status === "in_progress" ? "Dalam Proses" :
+      item.status === "completed" ? "Selesai" :
+      item.status,
+  };
+}
+
 function formatDate(value) {
   if (!value) return "-";
+
   return new Date(`${value}T00:00:00`).toLocaleDateString("id-ID", {
     day: "numeric",
     month: "short",
@@ -46,15 +43,50 @@ function formatDate(value) {
 }
 
 export default function Reminder() {
-  const [tasks, setTasks] = useState(initialTasks);
+  const [tasks, setTasks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("Semua Status");
   const [priorityFilter, setPriorityFilter] = useState("Semua Prioritas");
+
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [deleteId, setDeleteId] = useState(null);
 
+  // Mengambil reminder dari database
+  const loadTasks = useCallback(async () => {
+    try {
+      setError("");
+
+      const response = await fetch(API_URL, {
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        throw new Error(
+          response.status === 401
+            ? "Sesi login berakhir. Silakan login kembali."
+            : "Gagal mengambil data reminder."
+        );
+      }
+
+      const data = await response.json();
+      setTasks(data.map(mapReminder));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadTasks();
+  }, [loadTasks]);
+
+  // Filter pencarian dan kategori
   const filteredTasks = useMemo(() => {
     const keyword = search.toLowerCase().trim();
 
@@ -64,7 +96,8 @@ export default function Reminder() {
         task.course.toLowerCase().includes(keyword);
 
       const matchesStatus =
-        statusFilter === "Semua Status" || task.status === statusFilter;
+        statusFilter === "Semua Status" ||
+        task.status === statusFilter;
 
       const matchesPriority =
         priorityFilter === "Semua Prioritas" ||
@@ -74,18 +107,30 @@ export default function Reminder() {
     });
   }, [tasks, search, statusFilter, priorityFilter]);
 
-  const completed = tasks.filter((t) => t.status === "Selesai").length;
-  const inProgress = tasks.filter((t) => t.status === "Dalam Proses").length;
-  const unfinished = tasks.filter((t) => t.status === "Belum Selesai").length;
+  // Statistik tugas
+  const completed = tasks.filter(
+    (task) => task.status === "Selesai"
+  ).length;
 
+  const inProgress = tasks.filter(
+    (task) => task.status === "Dalam Proses"
+  ).length;
+
+  const unfinished = tasks.filter(
+    (task) => task.status === "Belum Selesai"
+  ).length;
+
+  // Membuka modal tambah tugas
   function openAddModal() {
     setEditingId(null);
     setForm(emptyForm);
     setModalOpen(true);
   }
 
+  // Membuka modal edit tugas
   function openEditModal(task) {
     setEditingId(task.id);
+
     setForm({
       task: task.task,
       course: task.course,
@@ -93,41 +138,117 @@ export default function Reminder() {
       priority: task.priority,
       status: task.status,
     });
+
     setModalOpen(true);
   }
 
-  function handleSubmit(event) {
+  // Menambahkan atau memperbarui tugas
+  async function handleSubmit(event) {
     event.preventDefault();
 
-    if (editingId !== null) {
-      setTasks((current) =>
-        current.map((task) =>
-          task.id === editingId ? { ...task, ...form } : task
-        )
+    try {
+      setError("");
+
+      const response = await fetch(
+        editingId !== null
+          ? `${API_URL}/${editingId}`
+          : API_URL,
+        {
+          method: editingId !== null ? "PUT" : "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            title: form.task,
+            course: form.course,
+            deadline: form.deadline,
+            priority: form.priority,
+            status: form.status,
+          }),
+        }
       );
-    } else {
-      setTasks((current) => [...current, { ...form, id: Date.now() }]);
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.message || "Gagal menyimpan tugas."
+        );
+      }
+
+      await loadTasks();
+
+      setModalOpen(false);
+      setEditingId(null);
+      setForm(emptyForm);
+    } catch (err) {
+      setError(err.message);
     }
-
-    setModalOpen(false);
-    setEditingId(null);
-    setForm(emptyForm);
   }
 
-  function toggleStatus(task) {
+  // Mengubah status tugas
+  async function toggleStatus(task) {
     const nextStatus =
-      task.status === "Selesai" ? "Belum Selesai" : "Selesai";
+      task.status === "Selesai"
+        ? "Belum Selesai"
+        : "Selesai";
 
-    setTasks((current) =>
-      current.map((item) =>
-        item.id === task.id ? { ...item, status: nextStatus } : item
-      )
-    );
+    try {
+      setError("");
+
+      const response = await fetch(`${API_URL}/${task.id}`, {
+        method: "PUT",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title: task.task,
+          course: task.course,
+          deadline: task.deadline,
+          priority: task.priority,
+          status: nextStatus,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.message || "Gagal mengubah status."
+        );
+      }
+
+      await loadTasks();
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
-  function confirmDelete() {
-    setTasks((current) => current.filter((task) => task.id !== deleteId));
-    setDeleteId(null);
+  // Menghapus tugas
+  async function confirmDelete() {
+    try {
+      setError("");
+
+      const response = await fetch(`${API_URL}/${deleteId}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.message || "Gagal menghapus tugas."
+        );
+      }
+
+      await loadTasks();
+      setDeleteId(null);
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
   return (
@@ -146,22 +267,43 @@ export default function Reminder() {
         </button>
       </div>
 
+      {error && (
+        <p role="alert" style={{ color: "red", margin: "12px 0" }}>
+          {error}
+        </p>
+      )}
+
       <div className="reminder-stats">
         <article className="reminder-stat-card">
           <div className="reminder-stat-icon lavender">▤</div>
-          <div><p>Total Tugas</p><strong>{tasks.length}</strong></div>
+          <div>
+            <p>Total Tugas</p>
+            <strong>{tasks.length}</strong>
+          </div>
         </article>
+
         <article className="reminder-stat-card">
           <div className="reminder-stat-icon green">✓</div>
-          <div><p>Tugas Selesai</p><strong>{completed}</strong></div>
+          <div>
+            <p>Tugas Selesai</p>
+            <strong>{completed}</strong>
+          </div>
         </article>
+
         <article className="reminder-stat-card">
           <div className="reminder-stat-icon orange">◷</div>
-          <div><p>Dalam Proses</p><strong>{inProgress}</strong></div>
+          <div>
+            <p>Dalam Proses</p>
+            <strong>{inProgress}</strong>
+          </div>
         </article>
+
         <article className="reminder-stat-card">
           <div className="reminder-stat-icon pink">!</div>
-          <div><p>Belum Selesai</p><strong>{unfinished}</strong></div>
+          <div>
+            <p>Belum Selesai</p>
+            <strong>{unfinished}</strong>
+          </div>
         </article>
       </div>
 
@@ -171,7 +313,10 @@ export default function Reminder() {
             <h2>Daftar Tugas</h2>
             <p>Pantau dan kelola semua tugas kuliahmu.</p>
           </div>
-          <span className="reminder-count">{filteredTasks.length} tugas</span>
+
+          <span className="reminder-count">
+            {filteredTasks.length} tugas
+          </span>
         </div>
 
         <div className="reminder-toolbar">
@@ -221,24 +366,44 @@ export default function Reminder() {
             </thead>
 
             <tbody>
-              {filteredTasks.length > 0 ? (
+              {loading ? (
+                <tr>
+                  <td colSpan="5" className="reminder-empty">
+                    Memuat data tugas...
+                  </td>
+                </tr>
+              ) : filteredTasks.length > 0 ? (
                 filteredTasks.map((task) => (
                   <tr key={task.id}>
                     <td>
-                      <div className="reminder-task-name">{task.task}</div>
-                      <div className="reminder-course">{task.course}</div>
+                      <div className="reminder-task-name">
+                        {task.task}
+                      </div>
+                      <div className="reminder-course">
+                        {task.course}
+                      </div>
                     </td>
-                    <td className="reminder-date">{formatDate(task.deadline)}</td>
+
+                    <td className="reminder-date">
+                      {formatDate(task.deadline)}
+                    </td>
+
                     <td>
-                      <span className={`reminder-badge priority-${task.priority.toLowerCase()}`}>
+                      <span
+                        className={`reminder-badge priority-${task.priority.toLowerCase()}`}
+                      >
                         {task.priority}
                       </span>
                     </td>
+
                     <td>
-                      <span className={`reminder-badge status-${task.status.toLowerCase().replaceAll(" ", "-")}`}>
+                      <span
+                        className={`reminder-badge status-${task.status.toLowerCase().replaceAll(" ", "-")}`}
+                      >
                         {task.status}
                       </span>
                     </td>
+
                     <td>
                       <div className="reminder-actions">
                         <button
@@ -248,6 +413,7 @@ export default function Reminder() {
                         >
                           ✓
                         </button>
+
                         <button
                           className="reminder-action edit"
                           title="Edit tugas"
@@ -255,6 +421,7 @@ export default function Reminder() {
                         >
                           ✎
                         </button>
+
                         <button
                           className="reminder-action delete"
                           title="Hapus tugas"
@@ -269,7 +436,9 @@ export default function Reminder() {
               ) : (
                 <tr>
                   <td colSpan="5" className="reminder-empty">
-                    Tidak ada tugas yang cocok dengan pencarian atau filter.
+                    {tasks.length === 0
+                      ? "Belum ada tugas. Yuk, tambahkan tugas pertamamu!"
+                      : "Tidak ada tugas yang cocok dengan pencarian atau filter."}
                   </td>
                 </tr>
               )}
@@ -284,14 +453,22 @@ export default function Reminder() {
 
       {modalOpen && (
         <div className="reminder-modal-backdrop">
-          <section className="reminder-modal" role="dialog" aria-modal="true">
+          <section
+            className="reminder-modal"
+            role="dialog"
+            aria-modal="true"
+          >
             <div className="reminder-modal-heading">
               <div>
                 <p className="reminder-eyebrow">
                   {editingId !== null ? "PERBARUI TUGAS" : "TUGAS BARU"}
                 </p>
-                <h2>{editingId !== null ? "Edit Tugas" : "Tambah Tugas"}</h2>
+
+                <h2>
+                  {editingId !== null ? "Edit Tugas" : "Tambah Tugas"}
+                </h2>
               </div>
+
               <button
                 className="reminder-close-btn"
                 onClick={() => setModalOpen(false)}
@@ -307,7 +484,9 @@ export default function Reminder() {
                 <input
                   required
                   value={form.task}
-                  onChange={(e) => setForm({ ...form, task: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, task: e.target.value })
+                  }
                   placeholder="Contoh: Laporan praktikum"
                 />
               </label>
@@ -317,7 +496,9 @@ export default function Reminder() {
                 <input
                   required
                   value={form.course}
-                  onChange={(e) => setForm({ ...form, course: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, course: e.target.value })
+                  }
                   placeholder="Contoh: POPL A"
                 />
               </label>
@@ -328,7 +509,9 @@ export default function Reminder() {
                   required
                   type="date"
                   value={form.deadline}
-                  onChange={(e) => setForm({ ...form, deadline: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, deadline: e.target.value })
+                  }
                 />
               </label>
 
@@ -337,7 +520,9 @@ export default function Reminder() {
                   Prioritas
                   <select
                     value={form.priority}
-                    onChange={(e) => setForm({ ...form, priority: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, priority: e.target.value })
+                    }
                   >
                     <option>Tinggi</option>
                     <option>Sedang</option>
@@ -349,7 +534,9 @@ export default function Reminder() {
                   Status
                   <select
                     value={form.status}
-                    onChange={(e) => setForm({ ...form, status: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, status: e.target.value })
+                    }
                   >
                     <option>Belum Selesai</option>
                     <option>Dalam Proses</option>
@@ -366,8 +553,11 @@ export default function Reminder() {
                 >
                   Batal
                 </button>
+
                 <button type="submit" className="reminder-primary-btn">
-                  {editingId !== null ? "Simpan Perubahan" : "Simpan Tugas"}
+                  {editingId !== null
+                    ? "Simpan Perubahan"
+                    : "Simpan Tugas"}
                 </button>
               </div>
             </form>
@@ -377,10 +567,16 @@ export default function Reminder() {
 
       {deleteId !== null && (
         <div className="reminder-modal-backdrop">
-          <section className="reminder-modal reminder-delete-modal" role="dialog" aria-modal="true">
+          <section
+            className="reminder-modal reminder-delete-modal"
+            role="dialog"
+            aria-modal="true"
+          >
             <div className="reminder-delete-icon">!</div>
+
             <h2>Hapus tugas ini?</h2>
             <p>Tugas yang dihapus tidak dapat dikembalikan.</p>
+
             <div className="reminder-modal-actions">
               <button
                 className="reminder-secondary-btn"
@@ -388,7 +584,11 @@ export default function Reminder() {
               >
                 Batal
               </button>
-              <button className="reminder-danger-btn" onClick={confirmDelete}>
+
+              <button
+                className="reminder-danger-btn"
+                onClick={confirmDelete}
+              >
                 Ya, Hapus
               </button>
             </div>
