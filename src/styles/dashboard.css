@@ -460,3 +460,36 @@
     gap: 18px;
   }
 }
+
+/* TIMO global visual refresh */
+.dashboard { max-width: 1500px; color: var(--timo-text); font-family: 'Inter', sans-serif; }
+.dashboard-header { margin-bottom: 24px; }
+.dashboard-header h1 { color: var(--timo-text); font-size: clamp(25px, 3vw, 34px); letter-spacing: -1.1px; }
+.dashboard-header p { color: var(--timo-muted); font-size: 14px; }
+.dashboard-actions input, .icon-button { border-color: var(--timo-border); border-radius: 999px; }
+.dashboard-actions input:focus { border-color: #b9c0a1; box-shadow: 0 0 0 3px rgba(213, 243, 107, .22); }
+.profile-avatar { border-radius: 50%; background: var(--timo-lime); color: #343a1b; }
+.summary-grid { gap: 16px; }
+.summary-card { min-height: 112px; padding: 22px; border-radius: var(--timo-radius); }
+.summary-card.purple { background: var(--timo-lavender); border-color: #dcd5f2; }
+.summary-card.blue { background: var(--timo-blue); border-color: #d2def2; }
+.summary-card.pink { background: #f5e5ed; border-color: #eed9e4; }
+.summary-card.cyan { background: var(--timo-green); border-color: #dceba9; }
+.summary-icon { border-radius: 50%; color: var(--timo-purple); }
+.summary-card h2 { color: var(--timo-text); }
+.summary-title { color: #393844; }
+.summary-note { color: #777681; }
+.dashboard-content { gap: 18px; }
+.panel { padding: 22px; border: 1px solid var(--timo-border); border-radius: var(--timo-radius); box-shadow: 0 3px 12px rgba(28, 28, 43, .025); }
+.panel-heading h2 { color: var(--timo-text); }
+.text-button { color: var(--timo-purple); }
+.deadline-table th { color: #85848d; border-bottom-color: var(--timo-border); }
+.deadline-table td { border-bottom-color: #f0efeb; }
+.progress-ring { background: conic-gradient(var(--timo-purple) 0% 58%, #e9e7f2 58% 100%); }
+.date-box { background: var(--timo-blue); color: #4d6694; }
+.upcoming-item { border-bottom-color: #efeee9; }
+
+@media (max-width: 650px) {
+  .dashboard-header h1 { font-size: 25px; }
+  .summary-card { border-radius: 14px; }
+}

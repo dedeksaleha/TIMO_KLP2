@@ -532,3 +532,35 @@
     padding: 20px;
   }
 }
+/* TIMO global visual refresh */
+.reminder-page { max-width: 1500px; padding: 0 0 28px; color: var(--timo-text); font-family: 'Inter', sans-serif; }
+.reminder-heading { margin-bottom: 22px; }
+.reminder-eyebrow { color: var(--timo-purple); letter-spacing: 1px; }
+.reminder-heading h1 { color: var(--timo-text); letter-spacing: -0.8px; }
+.reminder-subtitle { color: var(--timo-muted); }
+.reminder-primary-btn { min-height: 42px; padding-inline: 19px; border-radius: 999px; background: var(--timo-lime); color: #25291b; box-shadow: none; }
+.reminder-primary-btn:hover { background: #c9e75e; transform: translateY(-1px); }
+.reminder-secondary-btn, .reminder-danger-btn { border-radius: 999px; }
+.reminder-stats { gap: 14px; }
+.reminder-stat-card { border-color: var(--timo-border); border-radius: var(--timo-radius); box-shadow: none; }
+.reminder-stat-icon.lavender { color: var(--timo-purple); background: var(--timo-lavender); }
+.reminder-stat-icon.green { color: #536b1d; background: var(--timo-green); }
+.reminder-stat-icon.orange { color: #9a7028; background: #f8edcf; }
+.reminder-stat-icon.pink { color: #965d7a; background: #f5e5ed; }
+.reminder-list-card { border-color: var(--timo-border); border-radius: var(--timo-radius); box-shadow: none; }
+.reminder-list-heading h2 { color: var(--timo-text); }
+.reminder-count { color: #4c3bb9; background: var(--timo-lavender); }
+.reminder-search, .reminder-toolbar select { border-color: var(--timo-border); border-radius: 999px; }
+.reminder-search:focus-within, .reminder-toolbar select:focus { border-color: #b9c0a1; box-shadow: 0 0 0 3px rgba(213, 243, 107, .2); }
+.reminder-table thead { background: #f8f8f5; }
+.reminder-table th { color: #85848d; }
+.reminder-table td { border-top-color: #efeee9; }
+.reminder-task-name { color: var(--timo-text); }
+.reminder-action { border-radius: 50%; }
+.reminder-modal { border-color: var(--timo-border); border-radius: 18px; }
+.reminder-modal input, .reminder-modal select { border-color: var(--timo-border); border-radius: 10px; }
+
+@media (max-width: 600px) {
+  .reminder-page { padding-bottom: 20px; }
+  .reminder-primary-btn { border-radius: 999px; }
+}

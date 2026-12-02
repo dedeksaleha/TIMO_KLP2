@@ -396,3 +396,687 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* TIMO global visual refresh */
+.schedule-page { color: var(--timo-text); font-family: 'Inter', sans-serif; }
+.schedule-header { margin-bottom: 20px; }
+.schedule-header h1 { color: var(--timo-text); font-size: clamp(25px, 3vw, 32px); letter-spacing: -0.8px; }
+.schedule-header p { color: var(--timo-muted); font-size: 13px; }
+.schedule-header > svg { color: var(--timo-purple); }
+.schedule-panel { min-height: 0; padding: 22px; border: 1px solid var(--timo-border); border-radius: var(--timo-radius); background: #fff; box-shadow: 0 3px 12px rgba(28, 28, 43, .025); }
+.schedule-toolbar { flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.schedule-toolbar button { border-color: var(--timo-border); border-radius: 999px; color: #4c4b54; }
+.schedule-toolbar button:hover { background: #f4f3ed; }
+.schedule-toolbar strong { color: var(--timo-text); }
+.schedule-content { grid-template-columns: minmax(0, 1fr) 235px; gap: 18px; }
+.schedule-day-header { color: #777681; }
+.schedule-day-header.schedule-current-day { background: var(--timo-lime); color: #30351b; }
+.schedule-today-header:not(.schedule-current-day) { color: var(--timo-purple); }
+.schedule-day-column { border-left-color: #efeee9; background: repeating-linear-gradient(to bottom, transparent 0, transparent 59px, #efeee9 59px, #efeee9 60px); }
+.schedule-event { border-radius: 9px; }
+.schedule-event.blue, .schedule-upcoming-date.blue { background: var(--timo-blue); color: #3e5b8a; }
+.schedule-event.purple, .schedule-upcoming-date.purple { background: var(--timo-lavender); color: #55479c; }
+.schedule-event.pink, .schedule-upcoming-date.pink { background: var(--timo-green); color: #526324; }
+.schedule-mini, .schedule-upcoming { padding: 16px; border: 1px solid var(--timo-border); border-radius: 14px; background: #fff; }
+.schedule-mini h3, .schedule-upcoming h3 { color: var(--timo-text); }
+.schedule-mini-navigation button { border: 1px solid var(--timo-border); border-radius: 7px; background: #fff; color: var(--timo-purple); }
+.schedule-mini-grid button { border-radius: 50%; }
+.schedule-mini-grid button.schedule-mini-active { background: var(--timo-purple); color: #fff; }
+.schedule-mini-grid button.schedule-mini-today:not(.schedule-mini-active) { background: var(--timo-green); color: #38451d; }
+.schedule-date-dot { background: var(--timo-purple); }
+.schedule-upcoming-header { margin-bottom: 12px; }
+.schedule-upcoming-header svg { color: var(--timo-purple); }
+.schedule-upcoming-item { border-bottom-color: #efeee9; }
+.schedule-upcoming-date { border-radius: 10px; }
+.schedule-empty { color: var(--timo-muted); }
+
+@media (max-width: 1050px) {
+  .schedule-content { grid-template-columns: minmax(0, 1fr); }
+  .schedule-right { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+}
+@media (max-width: 650px) {
+  .schedule-panel { padding: 14px; }
+  .schedule-header { align-items: flex-start; }
+  .schedule-right { grid-template-columns: 1fr; }
+  .schedule-week { min-width: 660px; }
+}
+
+
+/* Baris deadline tugas dari Reminder */
+.schedule-deadline-row {
+  display: grid;
+  grid-template-columns: 55px repeat(7, minmax(0, 1fr));
+  gap: 0;
+  margin-bottom: 14px;
+  align-items: stretch;
+}
+
+.schedule-deadline-label {
+  padding-top: 10px;
+  color: var(--timo-muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.schedule-deadline-column {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  min-height: 55px;
+  margin: 0 3px;
+  padding: 5px 3px;
+  border: 1px solid var(--timo-border);
+  border-radius: 9px;
+  background: #fafaf8;
+}
+
+.schedule-deadline-event {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 7px 6px;
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+}
+
+.schedule-deadline-event strong {
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.schedule-deadline-event span,
+.schedule-deadline-event small {
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.schedule-deadline-event.blue {
+  background: var(--timo-blue);
+  color: #3e5b8a;
+}
+
+.schedule-deadline-event.purple {
+  background: var(--timo-lavender);
+  color: #55479c;
+}
+
+.schedule-deadline-event.pink {
+  background: var(--timo-green);
+  color: #526324;
+}
+
+.schedule-no-deadline {
+  margin: auto;
+  color: #c4c1b9;
+  font-size: 10px;
+}
+
+.schedule-error {
+  margin: 0 0 16px;
+  padding: 11px 14px;
+  border-radius: 9px;
+  background: #fff0f0;
+  color: #b42318;
+  font-size: 12px;
+}
+
+@media (max-width: 650px) {
+  .schedule-deadline-row {
+    grid-template-columns: 45px repeat(7, minmax(0, 1fr));
+  }
+
+  .schedule-deadline-column {
+    margin: 0 2px;
+    padding: 4px 2px;
+  }
+
+  .schedule-deadline-event {
+    padding: 5px 3px;
+  }
+
+  .schedule-deadline-event strong {
+    font-size: 9px;
+  }
+
+  .schedule-deadline-event span,
+  .schedule-deadline-event small {
+    font-size: 8px;
+  }
+}
+
+
+/* ==================================
+   SCHEDULE - DEADLINE TASKS
+================================== */
+
+.schedule-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.schedule-deadline-row {
+  display: grid;
+  grid-template-columns: 55px repeat(7, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 12px;
+  align-items: stretch;
+}
+
+.schedule-deadline-label {
+  padding: 10px 4px;
+  color: var(--timo-muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.schedule-deadline-column {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 100px;
+  margin: 0 3px;
+  padding: 5px 3px;
+  border: 1px solid var(--timo-border);
+  border-radius: 9px;
+  background: #fafaf8;
+}
+
+.schedule-deadline-event {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 6px;
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+}
+
+.schedule-deadline-event strong {
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.schedule-deadline-event span,
+.schedule-deadline-event small {
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.schedule-deadline-event.terlambat {
+  background: #fde5e3;
+  color: #a63e37;
+  border-left: 3px solid #dc6259;
+}
+
+.schedule-deadline-event.mendatang {
+  background: #e3edfc;
+  color: #3e5b8a;
+  border-left: 3px solid #7299d5;
+}
+
+.schedule-deadline-event.selesai {
+  background: #e5f5b5;
+  color: #526324;
+  border-left: 3px solid #94b64d;
+}
+
+.schedule-no-deadline {
+  margin: auto;
+  color: #c4c1b9;
+  font-size: 11px;
+}
+
+/* ==================================
+   SCHEDULE - TASK GROUPS
+================================== */
+
+.schedule-task-group {
+  margin-top: 18px;
+}
+
+.schedule-task-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.schedule-task-group-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.schedule-task-group-title h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.schedule-task-group.terlambat .schedule-task-group-title {
+  color: #c34e46;
+}
+
+.schedule-task-group.mendatang .schedule-task-group-title {
+  color: #5279b4;
+}
+
+.schedule-task-group.selesai .schedule-task-group-title {
+  color: #718d36;
+}
+
+.schedule-task-count {
+  display: grid;
+  place-items: center;
+  min-width: 23px;
+  height: 23px;
+  padding: 0 6px;
+  border-radius: 20px;
+  background: #f0eef4;
+  color: #686273;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.schedule-task-group.terlambat .schedule-task-count {
+  background: #fde5e3;
+  color: #a63e37;
+}
+
+.schedule-task-group.mendatang .schedule-task-count {
+  background: #e3edfc;
+  color: #3e5b8a;
+}
+
+.schedule-task-group.selesai .schedule-task-count {
+  background: #e5f5b5;
+  color: #526324;
+}
+
+.schedule-task-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 10px;
+  margin-bottom: 7px;
+  border: 1px solid var(--timo-border);
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.schedule-task-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.schedule-task-item-info strong {
+  color: var(--timo-text);
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.schedule-task-item-info span {
+  color: var(--timo-muted);
+  font-size: 10px;
+}
+
+.schedule-task-item-info small {
+  color: var(--timo-muted);
+  font-size: 9px;
+}
+
+.schedule-task-status {
+  flex-shrink: 0;
+  padding: 4px 7px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.schedule-task-status.terlambat {
+  background: #fde5e3;
+  color: #a63e37;
+}
+
+.schedule-task-status.mendatang {
+  background: #e3edfc;
+  color: #3e5b8a;
+}
+
+.schedule-task-status.selesai {
+  background: #e5f5b5;
+  color: #526324;
+}
+
+.schedule-group-empty {
+  margin: 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: #faf9fc;
+  color: var(--timo-muted);
+  font-size: 11px;
+}
+
+/* ==================================
+   SCHEDULE - RIGHT PANEL
+================================== */
+
+.schedule-upcoming {
+  max-height: 650px;
+  overflow-y: auto;
+  padding-right: 3px;
+}
+
+.schedule-upcoming-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.schedule-upcoming-header h3 {
+  margin: 0;
+}
+
+/* ==================================
+   SCHEDULE - RESPONSIVE
+================================== */
+
+@media (max-width: 900px) {
+  .schedule-content {
+    flex-direction: column;
+  }
+
+  .schedule-right {
+    width: 100%;
+  }
+
+  .schedule-upcoming {
+    max-height: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .schedule-week-scroll {
+    overflow-x: auto;
+  }
+
+  .schedule-week {
+    min-width: 720px;
+  }
+
+  .schedule-deadline-row {
+    grid-template-columns: 45px repeat(7, minmax(0, 1fr));
+  }
+
+  .schedule-deadline-column {
+    margin: 0 2px;
+    padding: 4px 2px;
+  }
+
+  .schedule-deadline-event {
+    padding: 6px 4px;
+  }
+
+  .schedule-deadline-event strong {
+    font-size: 9px;
+  }
+
+  .schedule-deadline-event span,
+  .schedule-deadline-event small {
+    font-size: 8px;
+  }
+
+  .schedule-task-item {
+    flex-wrap: wrap;
+  }
+}
+
+
+/* =====================================
+   WEEKLY CALENDAR - TIME GRID
+===================================== */
+
+.schedule-week-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.schedule-week {
+  width: 100%;
+  min-width: 900px;
+}
+
+/* Header hari */
+.schedule-week-head {
+  display: grid;
+  grid-template-columns: 68px repeat(7, minmax(0, 1fr));
+  align-items: stretch;
+  min-height: 70px;
+}
+
+.schedule-time-header-label {
+  border-bottom: 1px solid #eeeaf5;
+}
+
+.schedule-day-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0 3px 8px;
+  border-radius: 10px;
+  color: #77718a;
+}
+
+.schedule-day-header strong {
+  font-size: 15px;
+}
+
+.schedule-day-header span {
+  font-size: 12px;
+}
+
+.schedule-day-header.schedule-current-day {
+  background: #d9f66c;
+  color: #282b20;
+}
+
+.schedule-day-header.schedule-today-header:not(.schedule-current-day) {
+  background: #f1edff;
+  color: #6551c9;
+}
+
+/* Baris deadline */
+.schedule-deadline-row {
+  display: grid;
+  grid-template-columns: 68px repeat(7, minmax(0, 1fr));
+  min-height: 100px;
+  margin-bottom: 12px;
+}
+
+.schedule-deadline-label {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #77718a;
+}
+
+.schedule-deadline-column {
+  min-width: 0;
+  min-height: 100px;
+  margin: 0 3px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid #e8e5ed;
+  border-radius: 10px;
+  background: #fafafa;
+}
+
+.schedule-no-deadline {
+  margin: auto;
+  color: #aaa;
+  font-size: 12px;
+}
+
+/* Kartu deadline */
+.schedule-deadline-event {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.schedule-deadline-event strong {
+  font-size: 11px;
+}
+
+.schedule-deadline-event span,
+.schedule-deadline-event small {
+  font-size: 10px;
+}
+
+/* Grid waktu */
+.schedule-time-grid {
+  display: grid;
+  grid-template-columns: 68px repeat(7, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.schedule-time-labels {
+  position: relative;
+  height: 1472px;
+}
+
+.schedule-time-label {
+  position: absolute;
+  left: 0;
+  right: 5px;
+  height: 18px;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: #77718a;
+  text-align: center;
+}
+
+.schedule-time-column {
+  position: relative;
+  min-width: 0;
+  height: 1472px;
+  margin: 0 3px;
+  border-left: 1px solid #eeeaf5;
+  border-right: 1px solid #eeeaf5;
+
+  background-image: repeating-linear-gradient(
+    to bottom,
+    #eeeaf5 0,
+    #eeeaf5 1px,
+    transparent 1px,
+    transparent 64px
+  );
+}
+
+/* Angka jam */
+.schedule-time-label {
+  position: absolute;
+  left: 0;
+  right: 5px;
+  height: 18px;
+  transform: translateY(-50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 12px;
+  color: #77718a;
+  background: transparent;
+  z-index: 2;
+}
+
+/* Kartu tugas berdasarkan jam */
+.schedule-time-event {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  z-index: 1;
+  min-height: 28px;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  padding: 7px;
+  border-radius: 8px;
+  border-left: 3px solid #7660e8;
+
+  background: #eeeaff;
+  color: #51418c;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.schedule-time-event strong {
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.schedule-time-event span {
+  font-size: 10px;
+}
+
+.schedule-time-event small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+}
+
+.schedule-event-category {
+  font-weight: 600;
+}
+
+/* Warna kategori */
+.schedule-time-event.terlambat,
+.schedule-deadline-event.terlambat {
+  background: #fde5e3;
+  border-left: 3px solid #e65b54;
+  color: #b93630;
+}
+
+.schedule-time-event.mendatang,
+.schedule-deadline-event.mendatang {
+  background: #e4edff;
+  border-left: 3px solid #6594df;
+  color: #315e9c;
+}
+
+.schedule-time-event.selesai,
+.schedule-deadline-event.selesai {
+  background: #e6f5bd;
+  border-left: 3px solid #91bd36;
+  color: #587d20;
+}
+
+@media (max-width: 768px) {
+  .schedule-week {
+    min-width: 900px;
+  }
+}
