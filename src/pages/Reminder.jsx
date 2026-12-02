@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import "./Reminder.css";
+import "../styles/Reminder.css";
 
 const API_URL = "http://localhost:3000/api/reminders";
 
@@ -8,6 +8,8 @@ const emptyForm = {
   task: "",
   course: "",
   deadline: "",
+  startTime: "",
+  endTime: "",
   priority: "Sedang",
   status: "Belum Selesai",
 };
@@ -19,6 +21,8 @@ function mapReminder(item) {
     task: item.title,
     course: item.course || "",
     deadline: item.deadline,
+    startTime: item.start_time || "",
+    endTime: item.end_time || "",
     priority:
       item.priority === "medium" ? "Sedang" :
       item.priority === "high" ? "Tinggi" :
@@ -135,6 +139,8 @@ export default function Reminder() {
       task: task.task,
       course: task.course,
       deadline: task.deadline,
+      startTime: task.startTime || "",
+      endTime: task.endTime || "",
       priority: task.priority,
       status: task.status,
     });
@@ -145,6 +151,18 @@ export default function Reminder() {
   // Menambahkan atau memperbarui tugas
   async function handleSubmit(event) {
     event.preventDefault();
+
+    // Jam boleh dikosongkan jika tugas hanya memiliki deadline.
+    // Namun, jika salah satu diisi, keduanya wajib diisi dan jam selesai harus setelah jam mulai.
+    if ((form.startTime && !form.endTime) || (!form.startTime && form.endTime)) {
+      setError("Isi jam mulai dan jam selesai, atau kosongkan keduanya.");
+      return;
+    }
+
+    if (form.startTime && form.endTime && form.endTime <= form.startTime) {
+      setError("Jam selesai harus setelah jam mulai.");
+      return;
+    }
 
     try {
       setError("");
@@ -163,6 +181,8 @@ export default function Reminder() {
             title: form.task,
             course: form.course,
             deadline: form.deadline,
+            start_time: form.startTime || null,
+            end_time: form.endTime || null,
             priority: form.priority,
             status: form.status,
           }),
@@ -207,6 +227,8 @@ export default function Reminder() {
           title: task.task,
           course: task.course,
           deadline: task.deadline,
+          start_time: task.startTime || null,
+          end_time: task.endTime || null,
           priority: task.priority,
           status: nextStatus,
         }),
@@ -386,6 +408,11 @@ export default function Reminder() {
 
                     <td className="reminder-date">
                       {formatDate(task.deadline)}
+                      {task.startTime && task.endTime && (
+                        <div className="reminder-course">
+                          {task.startTime} – {task.endTime}
+                        </div>
+                      )}
                     </td>
 
                     <td>
@@ -514,6 +541,31 @@ export default function Reminder() {
                   }
                 />
               </label>
+
+              <div className="reminder-form-row">
+                <label>
+                  Jam Mulai <span style={{ color: "#888" }}>(opsional)</span>
+                  <input
+                    type="time"
+                    value={form.startTime}
+                    onChange={(e) =>
+                      setForm({ ...form, startTime: e.target.value })
+                    }
+                  />
+                </label>
+
+                <label>
+                  Jam Selesai <span style={{ color: "#888" }}>(opsional)</span>
+                  <input
+                    type="time"
+                    min={form.startTime || undefined}
+                    value={form.endTime}
+                    onChange={(e) =>
+                      setForm({ ...form, endTime: e.target.value })
+                    }
+                  />
+                </label>
+              </div>
 
               <div className="reminder-form-row">
                 <label>

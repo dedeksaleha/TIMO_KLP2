@@ -1,43 +1,48 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
-  font-family: Arial, sans-serif;
-  color: #242044;
-  background: #f7f6ff;
+  font-family: 'Inter', sans-serif;
+  color: #1c1c2b;
+  background: #eeedf5;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  --timo-bg: #f3f2ee;
+  --timo-surface: #ffffff;
+  --timo-lime: #d5f36b;
+  --timo-purple: #4936d0;
+  --timo-blue: #dce7fa;
+  --timo-lavender: #e3def7;
+  --timo-green: #e5f5b5;
+  --timo-text: #1c1c2b;
+  --timo-muted: #71717a;
+  --timo-border: #e5e5e5;
+  --timo-radius: 16px;
+  --timo-shadow: 0 12px 32px rgba(35, 30, 65, 0.08);
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
+
+html { min-width: 320px; min-height: 100%; }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  background: #eeedf5;
+  color: var(--timo-text);
 }
 
-#root {
-  width: 100%;
-  min-height: 100vh;
-}
+#root { width: 100%; min-height: 100vh; }
 
-h1,
-h2,
-h3,
-p {
-  margin-top: 0;
-}
+h1, h2, h3, h4, p { margin-top: 0; }
 
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
 
-button {
-  cursor: pointer;
+:focus-visible {
+  outline: 3px solid rgba(73, 54, 208, 0.24);
+  outline-offset: 2px;
 }
