@@ -1,188 +1,160 @@
-# TIMO --- Time Management Organizer
+# TIMO (Time Management Organizer)
 
-TIMO (*Time Management Organizer*) adalah aplikasi berbasis web yang
-dikembangkan untuk membantu mahasiswa mengelola tugas, pengingat, dan
-jadwal kegiatan akademik secara lebih terstruktur. Aplikasi ini
-menyediakan informasi tugas dalam satu tempat sehingga pengguna dapat
-memantau deadline, prioritas, status pengerjaan, serta waktu pengerjaan
-tugas.
+TIMO merupakan aplikasi berbasis web yang dikembangkan untuk membantu mahasiswa mengelola tugas, pengingat, dan jadwal kegiatan akademik secara lebih terstruktur. Aplikasi ini memudahkan pengguna dalam memantau deadline, prioritas tugas, status pengerjaan, serta jadwal kegiatan akademik.
 
-Project TIMO dikembangkan oleh **Kelompok 2** sebagai bagian dari tugas
-Praktikum **Pengembangan dan Operasi Perangkat Lunak (POPL)**.
+Project ini dikembangkan oleh **Kelompok 2** untuk memenuhi tugas Praktikum **Pengembangan dan Operasi Perangkat Lunak (POPL)**.
 
 ## Fitur Utama
 
 ### 1. Dashboard
-
-Menampilkan ringkasan aktivitas akademik, seperti jumlah tugas, status
-penyelesaian, deadline terdekat, dan informasi pendukung untuk memantau
-progres tugas.
+Menampilkan ringkasan aktivitas akademik pengguna, seperti jumlah tugas, tugas yang telah selesai, tugas yang belum selesai, deadline terdekat, dan progres pengerjaan tugas.
 
 ### 2. Reminder
-
-Menyediakan fitur pengelolaan tugas, meliputi: - Menambahkan, mengedit,
-dan menghapus tugas. - Menyimpan informasi nama tugas, mata kuliah,
-deadline, prioritas, dan status pengerjaan. - Mengatur jam mulai dan jam
-selesai pengerjaan secara opsional. - Mencari dan memfilter tugas agar
-lebih mudah ditemukan.
+Menyediakan fitur untuk mengelola tugas perkuliahan, meliputi:
+- Menambahkan, mengedit, dan menghapus tugas.
+- Menampilkan nama tugas, mata kuliah, deadline, prioritas, dan status pengerjaan.
+- Mengatur jam mulai dan jam selesai pengerjaan tugas secara opsional.
+- Melakukan pencarian dan filter tugas berdasarkan nama, mata kuliah, status, dan prioritas.
 
 ### 3. Schedule
+Menampilkan jadwal pengerjaan tugas dalam bentuk kalender, meliputi:
+- Kalender mingguan dengan pembagian hari dan waktu.
+- Menampilkan tugas berdasarkan tanggal dan jam yang diatur melalui Reminder.
+- Kalender mini untuk memilih tanggal.
+- Daftar kegiatan yang akan datang (*Upcoming Events*).
 
-Menampilkan jadwal pengerjaan tugas dalam bentuk kalender, meliputi: -
-Kalender mingguan dengan pembagian hari dan waktu. - Penempatan tugas
-berdasarkan tanggal serta jam mulai dan jam selesai yang diatur melalui
-Reminder. - Kalender mini untuk memilih tanggal. - Daftar kegiatan
-mendatang (*Upcoming Events*).
-
-Data tugas dari Reminder dapat ditampilkan pada Schedule sehingga
-pengguna lebih mudah merencanakan waktu pengerjaan.
+Data tugas dari Reminder dapat ditampilkan secara otomatis pada Schedule sehingga pengguna lebih mudah merencanakan waktu pengerjaan tugas.
 
 ### 4. Autentikasi Pengguna
-
-Menyediakan proses registrasi dan login. Autentikasi menggunakan JWT
-(*JSON Web Token*) yang disimpan melalui HttpOnly Cookie untuk mengelola
-sesi pengguna.
+Menyediakan fitur registrasi dan login untuk mengelola akses pengguna. Sistem autentikasi menggunakan JWT (*JSON Web Token*) dan HttpOnly Cookie untuk mengelola sesi pengguna.
 
 ## Teknologi yang Digunakan
 
-  Bagian                     Teknologi
-  -------------------------- ---------------------------------
-  Frontend                   React.js, Vite, JavaScript, CSS
-  UI Icon                    Lucide React
-  Backend                    Node.js, Express.js
-  Database                   SQLite
-  Autentikasi                JWT dan HttpOnly Cookie
-  Version Control            Git dan GitHub
-  Container dan Web Server   Docker dan Nginx
+### Frontend
+- **React.js** – Membangun antarmuka aplikasi berbasis komponen.
+- **Vite** – Menjalankan server pengembangan dan proses build aplikasi.
+- **JavaScript** – Mengatur logika dan interaksi aplikasi.
+- **CSS** – Mengatur tampilan, warna, tata letak, dan responsivitas.
+- **Lucide React** – Menyediakan ikon pada antarmuka aplikasi.
 
-## Struktur dan Pola Perancangan
+### Backend dan Database
+- **Node.js** – Menjalankan JavaScript pada sisi server.
+- **Express.js** – Mengelola backend dan menyediakan API.
+- **SQLite** – Menyimpan dan mengelola data aplikasi.
+- **JWT dan HttpOnly Cookie** – Mendukung autentikasi dan pengelolaan sesi pengguna.
 
-Pada sisi frontend, TIMO menggunakan pendekatan **Component-Based
-Design**, yaitu membagi antarmuka menjadi halaman dan komponen
-berdasarkan tanggung jawabnya. Pendekatan ini membantu menjaga struktur
-kode agar lebih terorganisir serta memudahkan pengembangan secara
-kolaboratif.
+### Version Control dan Deployment
+- **Git dan GitHub** – Mengelola versi kode dan mendukung kolaborasi antaranggota tim.
+- **Docker** – Mengemas aplikasi ke dalam container.
+- **Nginx** – Digunakan sebagai web server untuk menjalankan aplikasi frontend dalam container.
 
-Pada halaman Schedule, diterapkan pendekatan **Container--Presenter
-Pattern** untuk memisahkan pengelolaan data dan logika dari penyajian
-antarmuka:
+## Design Pattern
 
--   `ScheduleContainer.jsx` bertanggung jawab mengelola state, mengambil
-    data Reminder dari API, memetakan data tugas menjadi kegiatan
-    kalender, serta mengatur navigasi tanggal.
--   `ScheduleView.jsx` bertanggung jawab menampilkan antarmuka kalender,
-    daftar kegiatan, dan komponen visual Schedule.
+TIMO menerapkan pendekatan **Component-Based Design**, yaitu membagi antarmuka aplikasi menjadi beberapa halaman dan komponen berdasarkan fungsinya. Pendekatan ini membuat struktur kode lebih terorganisir dan memudahkan pengembangan setiap bagian aplikasi.
 
-Pemisahan tersebut membuat logika pengelolaan data dan tampilan lebih
-mudah dikembangkan serta dipelihara.
+Pada halaman Schedule, digunakan pendekatan **Container–Presenter Pattern** untuk memisahkan logika pengelolaan data dengan tampilan antarmuka.
 
-## Persyaratan
+- **ScheduleContainer.jsx:** Bertanggung jawab mengelola state, mengambil data tugas dari API, memproses data menjadi kegiatan kalender, dan mengatur navigasi tanggal.
+- **ScheduleView.jsx:** Bertanggung jawab menampilkan antarmuka kalender, daftar kegiatan, dan komponen visual pada halaman Schedule.
 
-Pastikan perangkat telah memiliki: - Node.js dan npm. - Git. - Browser
-web modern.
+## Cara Menjalankan Project
 
-## Cara Menjalankan Aplikasi
-
-TIMO memiliki frontend dan backend yang dijalankan secara terpisah.
+### Persyaratan
+Pastikan perangkat telah memiliki:
+- Node.js dan npm.
+- Git.
+- Browser web modern.
 
 ### 1. Clone Repository
 
-``` bash
+```bash
 git clone https://github.com/dedeksaleha/TIMO_KLP2.git
 cd TIMO_KLP2
 ```
 
 ### 2. Menjalankan Backend
 
-Buka terminal pada folder backend:
+Masuk ke folder server:
 
-``` bash
+```bash
 cd server
 npm install
 ```
 
-Buat file `.env` di dalam folder `server` dan isi konfigurasi sesuai
-kebutuhan project:
+Buat file `.env` di dalam folder `server`, kemudian isi konfigurasi berikut:
 
-``` env
+```env
 PORT=3000
-JWT_SECRET=isi_dengan_secret_key_milikmu
+JWT_SECRET=isi_dengan_secret_key_lokal
 ```
 
 Jalankan backend:
 
-``` bash
+```bash
 node index.js
 ```
 
 Backend berjalan pada alamat:
 
-``` text
+```text
 http://localhost:3000
 ```
 
 ### 3. Menjalankan Frontend
 
-Buka terminal baru pada folder utama repository:
+Buka terminal baru pada folder utama project, kemudian jalankan:
 
-``` bash
+```bash
 npm install
 npm run dev
 ```
 
 Buka alamat yang ditampilkan oleh Vite, biasanya:
 
-``` text
+```text
 http://localhost:5173
 ```
 
-**Catatan:** Jalankan backend dan frontend secara bersamaan. Jangan
-membagikan file `.env` atau nilai `JWT_SECRET` ke repository publik.
-Pastikan `.env` sudah tercantum dalam `.gitignore`.
+**Catatan:** Backend dan frontend harus dijalankan secara bersamaan agar aplikasi dapat berfungsi dengan baik. Jangan mengunggah file `.env` atau nilai `JWT_SECRET` ke repository publik. Pastikan file `.env` sudah tercantum dalam `.gitignore`.
 
-## Docker
+## Menjalankan dengan Docker
 
-Jika konfigurasi Dockerfile dan Nginx pada repository digunakan untuk
-menjalankan versi frontend, image dapat dibuat dan dijalankan dengan
-perintah berikut:
+Jika konfigurasi Dockerfile dan Nginx tersedia pada repository, buat image dengan perintah:
 
-``` bash
+```bash
 docker build -t timo-klp2 .
+```
+
+Jalankan container:
+
+```bash
 docker run -d --name timo-klp2 -p 8080:80 timo-klp2
 ```
 
-Kemudian buka:
+Aplikasi frontend dapat diakses melalui:
 
-``` text
+```text
 http://localhost:8080
 ```
 
-Perintah tersebut mengikuti konfigurasi Dockerfile yang tersedia di
-repository. Untuk menjalankan aplikasi dengan backend dan database,
-pastikan layanan backend serta konfigurasi koneksi API juga disiapkan.
+**Catatan:** Docker dijalankan sesuai konfigurasi Dockerfile yang tersedia. Backend tetap perlu dijalankan dan dikonfigurasi secara terpisah jika belum termasuk dalam container.
 
 ## Anggota Kelompok
 
-  -----------------------------------------------------------------------
-  Anggota                             Kontribusi
-  ----------------------------------- -----------------------------------
-  Dedek Saleha                        Pengembangan halaman Dashboard
+| No. | Nama Anggota | Kontribusi |
+|---|---|---|
+| 1 | Dedek Saleha | Pengembangan halaman Dashboard |
+| 2 | Dara Ramadhani | Pengembangan halaman Reminder dan standar desain UI global |
+| 3 | Hani Huriyah Ahmad | Pengembangan halaman Schedule dan pengujian Docker |
 
-  Dara Ramadhani                      Pengembangan halaman Reminder dan
-                                      standar desain UI global
+## Repository
 
-  Hani Huriyah Ahmad                  Pengembangan halaman Schedule dan
-                                      pengujian Docker
-  -----------------------------------------------------------------------
+- **GitHub:** https://github.com/dedeksaleha/TIMO_KLP2
+- **Docker Hub:** https://hub.docker.com/r/hanihuriyah/timo-klp2
 
-## Repository dan Deployment
+---
 
--   **GitHub:** https://github.com/dedeksaleha/TIMO_KLP2
--   **Docker Hub:** https://hub.docker.com/r/hanihuriyah/timo-klp2
+**TIMO – Time Management Organizer**
 
-## Status Pengembangan
-
-TIMO dikembangkan secara bertahap dari project UTS Praktikum POPL menuju
-pengembangan UAS. Pengembangan mencakup penyempurnaan antarmuka
-pengguna, pengembangan backend dan database SQLite, autentikasi
-pengguna, serta integrasi data tugas dengan tampilan Schedule.
+Dikembangkan oleh **Kelompok 2**  
+Praktikum Pengembangan dan Operasi Perangkat Lunak (POPL)
